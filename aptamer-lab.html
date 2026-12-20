@@ -1,0 +1,137 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Aptamer Selection Lab: ALS Biomarkers</title>
+<meta name="claude:search" content="Continuous animated schematic of aptamer selection (SELEX) and electrochemical biosensing for ALS-related molecules. Pick a molecule (thrombin control, TDP-43, neurofilament light, cryptic HDGFL2) to see its animation, evidence status, sequences and Python code.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--fg:#e8eef8;--mut:#98a6bd;--ac:#4ff0d0;--ac2:#6aa8ff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+body{margin:0;color:var(--fg);font:16px/1.55 "Segoe UI",system-ui,-apple-system,sans-serif;background:radial-gradient(1200px 700px at 20% -10%,#17325a 0,transparent 60%),radial-gradient(900px 600px at 100% 0,#2a1750 0,transparent 55%),#070b14;min-height:100vh}
+.wrap{max-width:1000px;margin:0 auto;padding:16px}
+h1{font-size:1.6rem;margin:.1em 0;background:linear-gradient(90deg,var(--ac),var(--ac2),#c58bff);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:.2px}
+.sub{color:var(--mut);font-size:.88rem;margin-bottom:12px}
+#picker{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+#picker button{font:inherit;font-weight:600;padding:9px 16px;border-radius:99px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:var(--fg);cursor:pointer;backdrop-filter:blur(6px);transition:.2s}
+#picker button:hover{background:rgba(255,255,255,.14)}
+#apick{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}#apick button{font:inherit;font-size:.88rem;padding:6px 13px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);color:var(--fg);cursor:pointer}#apick button.on{background:rgba(79,240,208,.2);border-color:var(--ac)}.lbl{font-size:.75rem;letter-spacing:1px;text-transform:uppercase;color:var(--mut);margin-top:6px}#picker button.on{background:linear-gradient(90deg,#17b8a0,#3d7fe0);border-color:transparent;box-shadow:0 0 18px rgba(79,240,208,.45)}
+canvas{width:100%;height:auto;display:block;border-radius:18px;border:1px solid rgba(255,255,255,.14);box-shadow:0 10px 50px rgba(0,0,0,.55),0 0 40px rgba(80,140,255,.12)}
+#cap{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-left:4px solid var(--ac);border-radius:12px;padding:12px 16px;margin:12px 0;backdrop-filter:blur(6px)}
+#cap b{color:var(--ac);font-size:1.05rem}
+.ctl{display:flex;gap:10px;align-items:center;margin-top:10px}.ctl button{font:inherit;padding:7px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:var(--fg);cursor:pointer}.ctl input{flex:1;accent-color:var(--ac)}
+.card{background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:14px 16px;margin:12px 0;backdrop-filter:blur(6px)}
+.tag{display:inline-block;font-size:.7rem;font-weight:800;letter-spacing:.5px;padding:2px 9px;border-radius:99px;border:1px solid;margin:0 6px 4px 0}
+.pub{color:#5fe3b8}.prp{color:#ffb070}.cmp{color:#8db8ff}
+pre{background:#05080f;color:#dfe8f5;padding:12px;border-radius:10px;overflow-x:auto;font-size:.76rem;margin:8px 0 0;border:1px solid rgba(255,255,255,.08)}
+code,.mono{font-family:ui-monospace,Consolas,monospace}.mono{word-break:break-all;color:var(--ac);font-size:.95rem}
+ul{padding-left:1.2em;margin:.3em 0}small{color:var(--mut)}
+</style></head><body><div class="wrap">
+<h1>Aptamer Selection Lab: ALS Biomarkers</h1>
+<div class="sub">Choose a molecule. The animation loops continuously: library → binding → washing → amplification → biosensor readout. It is a schematic, not simulation data.</div>
+<div class="lbl">Biomarker</div><div id="picker"></div><div class="lbl">Aptamer</div><div id="apick"></div>
+<canvas id="cv" width="960" height="460"></canvas>
+<div class="ctl"><button id="pp">❚❚ Pause</button><input id="sc" type="range" min="0" max="1000" value="0" aria-label="Timeline"><button id="sp">1×</button></div>
+<div id="cap"></div>
+<div class="card" id="info"></div>
+<div class="card"><b>Colab code for this molecule</b><pre id="code"></pre><small>Run it in Google Colab. It produces results only when you run it.</small></div>
+<div class="card"><b>References</b> <small>(verify before citing)</small><ul style="font-size:.85rem">
+<li>Irwin KE et al. Nat Med 2024;30:382–393. doi:10.1038/s41591-023-02788-5</li>
+<li>Zacco E et al. Nat Commun 2022;13:3306. doi:10.1038/s41467-022-30944-x</li>
+<li>Bock LC et al. Nature 1992;355:564–566 (thrombin aptamer)</li>
+<li>Buratti E, Baralle FE. J Biol Chem 2001;276:36337; Lukavsky PJ et al. Nat Struct Mol Biol 2013;20:1443</li>
+<li>Li H et al. Biosens Bioelectron 2026;311:118884; Tsukakoshi group, Biochem Biophys Res Commun 2026;796 (NfL aptamers)</li><li>Rotunno MS, Bosco DA. Front Cell Neurosci 2013;7:253 (SOD1)</li><li>Benatar M et al. Ann Neurol 2018;84:130 (NfL); Albagli EA et al. Mol Neurodegener 2024;19:79</li></ul></div>
+</div>
+<script>
+window.addEventListener('error',function(e){var b=document.getElementById('errb');if(!b){b=document.createElement('div');b.id='errb';b.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:9;background:#5a1620;color:#fff;padding:10px 14px;border-radius:10px;font:13px/1.4 monospace';document.body.appendChild(b)}b.textContent='Page error: '+e.message+' (line '+e.lineno+')'});
+const P='<span class="tag pub">PUBLISHED</span>',C='<span class="tag cmp">COMPUTATIONAL</span>',R='<span class="tag prp">PROPOSED</span>';
+const tpl=(seq,dna)=>`# Colab cell 1:  !pip -q install ViennaRNA
+import RNA, re
+seq = "${seq||'<paste-sequence-from-the-paper>'}"
+${dna?'RNA.params_load_DNA_Mathews2004()\n':''}s, mfe = RNA.fold(seq.replace("T","U") if ${dna?0:1} else seq)
+gc = 100*sum(c in "GC" for c in seq)/len(seq)
+print(s, round(mfe,2), "kcal/mol; GC%", round(gc,1))
+print("G-runs:", re.findall(r"G{2,}", seq))`;
+const M={
+thr:{n:'Thrombin (benchmark)',h:5,n2:13,sz:46,
+ bio:()=>`${P}<br><b>Why use it:</b> not ALS-related, but the best-characterised aptamer–protein pair, so it validates your pipeline before ALS targets.`,
+ ap:[{n:'Thrombin-binding aptamer (TBA)',seq:'GGTTGGTGTGGTTGG',dna:1,tag:P,src:'Bock et al., Nature 1992;355:564',note:'Forms a G-quadruplex; structures are solved. MFE folding will not show the quadruplex, so check with a G4 tool.'}]},
+tdp:{n:'TDP-43',h:210,n2:16,sz:54,
+ bio:()=>`${P}<br><b>Biology:</b> nuclear loss and cytoplasmic aggregation of TDP-43 occur in the large majority of ALS cases. Its RRM domains prefer single-stranded GU-rich RNA (Zacco et al. 2022).`,
+ ap:[{n:'Apt-1 (in silico designed RNA)',seq:'CGGUGUUGCU',dna:0,tag:P,src:'Zacco et al., Nat Commun 2022;13:3306',note:'Designed with catRAPID, not by SELEX. Reported Kd about 90 nM (value as cited in a JoVE protocol); used to image TDP-43 condensates and in tissue staining.'},
+  {n:'Apt-1 reverse-complement (negative control)',seq:'AGCAACACCG',dna:0,tag:P,src:'Same work, as cited in JoVE protocol',note:'Same length, different composition; reported to bind far more weakly (about 1.5 µM). A model for your scrambled control.'},
+  {n:'(UG) repeat RNA motif',seq:'UGUGUGUGUGUG',dna:0,tag:P,src:'Buratti and Baralle 2001; Lukavsky et al. 2013',note:'Natural high-affinity TDP-43 binding motif; a positive control, not a SELEX product.'}]},
+nfl:{n:'Neurofilament light (NfL)',h:42,n2:15,sz:60,rod:1,
+ bio:()=>`${P}<br><b>Biology:</b> axonal injury marker raised in blood and CSF in ALS; not ALS-specific. The published DNA aptamers below were reported in an Alzheimer’s context, so ALS use is an extension you would need to test.`,
+ ap:[{n:'MN711 (DNA)',seq:null,tag:P,src:'Tsukakoshi group, Biochem Biophys Res Commun 2026;796',note:'Competitive SELEX in plasma; Kd about 11 nM; binds NfL region 281–338; selective over amyloid β and phospho-tau. Sequence not retrieved: copy it from the paper.'},
+  {n:'MN734 (DNA)',seq:null,tag:P,src:'Same study',note:'Kd about 8.1 nM; same region. Sequence not retrieved: copy it from the paper.'},
+  {n:'tNfL-FZJ-1 (DNA, 43 nt)',seq:'GCATACTTGCGAGTCCTAACAGGTATTGGTCAAGGTACGATTG',dna:1,tag:P,src:'Li et al., Biosens Bioelectron 2026;311:118884; sequence from the Aptagen aptamer index',note:'Used in a label-free electrochemical NfL aptasensor; Kd about 181.7 nM. Aptagen notes it did not validate this entry itself.'}]},
+hdg:{n:'Cryptic HDGFL2',h:275,n2:11,sz:42,
+ bio:()=>`${P} biology, ${R} aptamer<br><b>Biology:</b> TDP-43 loss lets a cryptic exon enter HDGFL2, creating a disease-only neo-epitope (Irwin et al., Nat Med 2024). Detected so far with an antibody assay.`,
+ ap:[{n:'Aptamer slot (to be selected)',seq:null,tag:R,src:'No published aptamer verified',note:'Design SELEX against the cryptic peptide with counter-selection against wild-type HDGFL2. Strands in the animation are unspecified.'}]},
+sod:{n:'Misfolded SOD1',h:150,n2:12,sz:44,
+ bio:()=>`${P} biology, ${R} aptamer<br><b>Biology:</b> SOD1 mutations cause familial ALS, and misfolded wild-type SOD1 has been proposed in sporadic ALS (Rotunno and Bosco 2013). Discriminating misfolded from native protein is the key challenge.`,
+ ap:[{n:'Aptamer slot (to be selected)',seq:null,tag:R,src:'No published aptamer verified',note:'Counter-select against native SOD1 so the aptamer prefers the misfolded conformer.'}]}};
+const PH=[['Combinatorial ssDNA/RNA library','A diverse pool of single-stranded oligonucleotides, each with fixed primer-binding ends and a randomised core, folds into its own three-dimensional shape.'],
+['Target incubation and partitioning','The library meets the immobilised target. Only sequences whose folds are complementary to the target surface form stable aptamer–target complexes.'],
+['Stringent washing and counter-selection','Unbound and weakly bound sequences are removed. Counter-selection against homologous proteins and serum components eliminates cross-reactive binders.'],
+['Elution and PCR amplification','Bound sequences are eluted and amplified by PCR (RT-PCR for RNA). Strand separation regenerates the enriched single-stranded pool for the next iterative round.'],
+['Electrochemical aptasensor readout','The selected aptamer is thiol-tethered to a gold electrode with a redox reporter. Target binding triggers a conformational change that shifts electron-transfer current. (Schematic curve, not measured data.)']];
+const cv=document.getElementById('cv'),x=cv.getContext('2d'),W=960,H=460,dpr=Math.min(2,window.devicePixelRatio||1);
+cv.width=W*dpr;cv.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0);
+let cur='thr',ai=0,curBases=['G','A','T','C','G','A','C','T'],curLen=28,playing=true,spd=1,t=0,last=performance.now();const D=9,AC='#4ff0d0';
+let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const N=34,BC={A:'#5fe39a',C:'#5aa8ff',G:'#ffc24d',T:'#ff6b81'},BS=['A','C','G','T'];
+const st=[];for(let i=0;i<N;i++){const b=[];for(let k=0;k<8;k++)b.push(BS[Math.floor(rnd()*4)]);st.push({x:70+rnd()*820,y:70+rnd()*300,a:rnd()*6.28,f:.5+rnd()*1.1,b:i%4==0,ang:i/8.5*6.28,bases:b})}
+const dust=[];for(let i=0;i<70;i++)dust.push({x:rnd()*W,y:rnd()*H,r:.6+rnd()*1.8,s:.15+rnd()*.5,p:rnd()*6});
+const lerp=(a,b,p)=>a+(b-a)*p,ease=p=>p*p*(3-2*p);
+function chain(px,py,a,len,bases,al,glow,bound,seedv){x.globalAlpha=al;const n=bases.length,pts=[];
+ for(let k=0;k<n;k++){const u=k/(n-1);pts.push([px+Math.cos(a)*len*u-Math.sin(a)*Math.sin(u*7+seedv+t*2)*5,py+Math.sin(a)*len*u+Math.cos(a)*Math.sin(u*7+seedv+t*2)*5])}
+ x.shadowColor=bound?AC:'rgba(150,180,255,.6)';x.shadowBlur=glow;x.strokeStyle=bound?AC:'rgba(190,205,240,.55)';x.lineWidth=bound?2.4:1.4;x.beginPath();pts.forEach((q,k)=>k?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.stroke();
+ pts.forEach((q,k)=>{x.fillStyle=BC[bases[k]];x.beginPath();x.arc(q[0],q[1],bound?3.6:2.8,0,6.3);x.fill()});x.shadowBlur=0;x.globalAlpha=1}
+function spheres(m){if(m.sp)return m.sp;const a=[];let s2=m.h+3;const r2=()=>(s2=(s2*16807)%2147483647)/2147483647;
+ for(let i=0;i<m.n2;i++){let X,Y,Z,R;if(m.rod){X=(i/(m.n2-1)-.5)*m.sz*2.6;Y=(r2()-.5)*m.sz*.35;Z=(r2()-.5)*m.sz*.35;R=m.sz*.2+r2()*m.sz*.06}else{const u=r2()*6.28,v=Math.acos(2*r2()-1),rr=m.sz*.62*Math.cbrt(r2());X=rr*Math.sin(v)*Math.cos(u);Y=rr*Math.sin(v)*Math.sin(u);Z=rr*Math.cos(v);R=m.sz*.3+r2()*m.sz*.14}a.push({X,Y,Z,R})}return m.sp=a}
+function protein(cx,cy,m,sc,rot){const g=x.createRadialGradient(cx,cy,0,cx,cy,m.sz*2.1*sc);g.addColorStop(0,`hsla(${m.h},90%,60%,.32)`);g.addColorStop(1,`hsla(${m.h},90%,60%,0)`);x.fillStyle=g;x.fillRect(cx-m.sz*2.2*sc,cy-m.sz*2.2*sc,m.sz*4.4*sc,m.sz*4.4*sc);
+ const c=Math.cos(rot),s=Math.sin(rot),L=spheres(m).map(q=>({x:q.X*c+q.Z*s,y:q.Y,z:-q.X*s+q.Z*c,R:q.R})).sort((a,b)=>a.z-b.z);
+ L.forEach(q=>{const R=q.R*sc,px=cx+q.x*sc,py=cy+q.y*sc,l=50+q.z/m.sz*18;const gr=x.createRadialGradient(px-R*.35,py-R*.4,R*.1,px,py,R);gr.addColorStop(0,`hsl(${m.h},85%,${Math.min(85,l+25)}%)`);gr.addColorStop(1,`hsl(${m.h},75%,${Math.max(18,l-25)}%)`);x.fillStyle=gr;x.beginPath();x.arc(px,py,R,0,6.3);x.fill()})}
+function pill(i,ph){const px=24+i*34;x.fillStyle=i==ph?AC:'rgba(255,255,255,.18)';x.beginPath();x.arc(px,26,i==ph?8:5,0,6.3);x.fill()}
+function frame(){const m=M[cur],ph=Math.min(4,Math.floor(t/D)),p=(t%D)/D,e=ease(p),tc={x:480,y:215};
+ const bg=x.createRadialGradient(480,230,40,480,230,560);bg.addColorStop(0,'#16294d');bg.addColorStop(1,'#060a14');x.fillStyle=bg;x.fillRect(0,0,W,H);
+ dust.forEach(d=>{const px=(d.x+t*d.s*14)%W,py=d.y+Math.sin(t*d.s+d.p)*8;x.fillStyle='rgba(160,190,255,'+(.15+.15*Math.sin(t+d.p))+')';x.beginPath();x.arc(px,py,d.r,0,6.3);x.fill()});
+ if(ph<4){
+  protein(tc.x,tc.y,m,1+(ph==1?.04*Math.sin(p*12):0),t*.45);
+  st.forEach((s,i)=>{const wob=Math.sin(t*s.f+i)*10,wy=Math.cos(t*s.f*1.1+i)*10;let px=s.x+wob,py=s.y+wy,al=.9,bd=false,a=s.a+Math.sin(t*s.f)*.6;
+   const R0=m.rod?m.sz*1.6:m.sz*.95,bx=tc.x+Math.cos(s.ang)*(R0+8),by=tc.y+Math.sin(s.ang)*(R0*(m.rod?.45:1)+8);
+   if(s.b){if(ph==1){px=lerp(px,bx,e);py=lerp(py,by,e);a=lerp(a,s.ang,e);bd=e>.85}if(ph>=2){px=bx;py=by;a=s.ang;bd=true}}
+   else if(ph==2){const q=Math.pow(e,1.5);px+=q*(W+60-px);al=.9*(1-q*.8);x.strokeStyle='rgba(150,190,255,'+.25*(1-e)+')';x.lineWidth=1;x.beginPath();x.moveTo(px,py);x.lineTo(px-60*e,py);x.stroke()}
+   else if(ph==3)al=0;
+   if(al>0)chain(px,py,a,s.b?curLen:28,s.b?curBases:s.bases,al,bd?12:5,bd,i)});
+  if(ph==1||ph==2){x.strokeStyle='rgba(79,240,208,'+(.35*(ph==1?Math.sin(p*3.14):1-e))+')';x.lineWidth=2;x.beginPath();x.arc(tc.x,tc.y,m.sz*1.6+p*40,0,6.3);x.stroke()}
+  if(ph==3){for(let c=1;c<=3;c++){const q=Math.min(1,Math.max(0,p*3.2-(c-1)*.8));if(q>0)st.filter(s=>s.b).forEach((s,j)=>{const r=m.sz*(m.rod?1.6:.95)+8+c*34;chain(tc.x+Math.cos(s.ang)*r,tc.y+Math.sin(s.ang)*r*(m.rod?.6:1),s.ang,curLen,curBases,q*.85,10,true,j+c)})}
+   x.fillStyle='#fff';x.font='700 24px system-ui';x.textAlign='left';x.fillText('Exponential amplification',28,H-28)}
+  x.fillStyle='rgba(255,255,255,.55)';x.font='12px system-ui';x.textAlign='left';if(ph!=3)x.fillText('Nucleotides:',28,H-16);
+  [['A'],['C'],['G'],['T']].forEach((b,k)=>{x.fillStyle=BC[b[0]];x.beginPath();x.arc(150+k*22,H-20,5,0,6.3);x.fill()});
+ }else{
+  const ey=372;const mg=x.createLinearGradient(0,ey,0,ey+22);mg.addColorStop(0,'#f6d77a');mg.addColorStop(1,'#8a6420');x.fillStyle=mg;x.fillRect(40,ey,560,22);
+  x.fillStyle='rgba(255,255,255,.6)';x.font='12px system-ui';x.textAlign='left';x.fillText('Gold electrode',46,ey+40);
+  const ty=lerp(70,235,Math.min(1,p*1.55)),tx=330,bound=p>.62;
+  for(let k=0;k<6;k++){const ax=95+k*92;x.shadowColor=AC;x.shadowBlur=10;x.strokeStyle=AC;x.lineWidth=2.4;x.beginPath();x.moveTo(ax,ey);x.bezierCurveTo(ax-14,ey-40,ax+14,ey-70,ax,ey-96+(bound&&Math.abs(ax-tx)<120?10:0));x.stroke();x.shadowBlur=0;x.fillStyle='#4a9bff';x.shadowColor='#4a9bff';x.shadowBlur=12;x.beginPath();x.arc(ax,ey-100+(bound&&Math.abs(ax-tx)<120?10:0),6,0,6.3);x.fill();x.shadowBlur=0}
+  protein(tx,ty-20,m,.62,t*.6);
+  for(let k=0;k<26;k++){const sp=bound?.35:.12,u=((t*sp+k/26)%1);x.fillStyle='rgba(255,236,150,.85)';x.beginPath();x.arc(40+u*560,ey+11,2.2,0,6.3);x.fill()}
+  x.fillStyle='#fff';x.font='600 14px system-ui';x.textAlign='center';x.fillText(bound?'Bound: aptamer changes shape':'Target approaching',tx,ty-m.sz*.62-34);
+  const gx=650,gy=80,gw=270,gh=190;x.fillStyle='rgba(255,255,255,.05)';x.fillRect(gx,gy,gw,gh);x.strokeStyle='rgba(255,255,255,.25)';x.strokeRect(gx,gy,gw,gh);
+  x.fillStyle='rgba(255,255,255,.7)';x.font='12px system-ui';x.textAlign='left';x.fillText('Current (a.u., schematic)',gx,gy-10);x.textAlign='right';x.fillText('time →',gx+gw,gy+gh+16);
+  x.shadowColor=AC;x.shadowBlur=14;x.strokeStyle=AC;x.lineWidth=3;x.beginPath();for(let u=0;u<=p;u+=.01){const v=1/(1+Math.exp(-14*(u-.65)));const px=gx+u*gw,py=gy+gh-18-v*(gh-50);u?x.lineTo(px,py):x.moveTo(px,py)}x.stroke();x.shadowBlur=0}
+ x.textAlign='left';for(let i=0;i<5;i++)pill(i,ph);
+ x.fillStyle='#fff';x.font='700 17px system-ui';x.fillText(PH[ph][0].replace(/<[^>]+>/g,''),24+5*34+6,32);
+ x.fillStyle='rgba(255,255,255,.8)';x.font='600 14px system-ui';x.textAlign='right';x.fillText(m.n,W-18,30);x.font='12px system-ui';x.fillStyle='rgba(255,255,255,.6)';x.fillText(m.ap[ai].n,W-18,48);
+ document.getElementById('sc').value=Math.round(t/(D*5)*1000);
+ document.getElementById('cap').innerHTML='<b>'+PH[ph][0]+'</b><br>'+PH[ph][1]}
+function loop(n){const dt=Math.min(.1,(n-last)/1000);last=n;if(playing)t=(t+dt*spd)%(D*5);try{frame()}catch(err){window.dispatchEvent(new ErrorEvent('error',{message:err.message,lineno:0}))}requestAnimationFrame(loop)}
+const pk=document.getElementById('picker'),pa=document.getElementById('apick');
+Object.keys(M).forEach(k=>{const b=document.createElement('button');b.textContent=M[k].n;b.onclick=()=>pick(k,0);b.id='b_'+k;pk.appendChild(b)});
+function pick(k,i){cur=k;ai=i;const m=M[k],A=m.ap[i];Object.keys(M).forEach(j=>document.getElementById('b_'+j).classList.toggle('on',j==k));
+ pa.innerHTML='';m.ap.forEach((q,j)=>{const b=document.createElement('button');b.textContent=q.n;b.className=j==i?'on':'';b.onclick=()=>pick(k,j);pa.appendChild(b)});
+ if(A.seq){curBases=A.seq.replace(/U/g,'T').split('');curLen=Math.max(28,curBases.length*2.4)}else{curBases=['A','C','G','T','G','A','C','T'];curLen=28}
+ document.getElementById('info').innerHTML=m.bio()+'<hr style="border:0;border-top:1px solid rgba(255,255,255,.12)"><b>Aptamer: '+A.n+'</b> '+A.tag+'<br>'+(A.seq?'<div class="mono">5′-'+A.seq+'-3′</div>':'<small>Sequence not shown: none verified for this slot.</small>')+'<ul><li>'+A.note+'</li><li><small>Source: '+A.src+'</small></li></ul>';
+ document.getElementById('code').textContent=tpl(A.seq,A.dna);t=0;try{history.replaceState(null,'','#'+k)}catch(e){}}
+document.getElementById('pp').onclick=e=>{playing=!playing;e.target.textContent=playing?'❚❚ Pause':'▶ Play'};
+document.getElementById('sc').oninput=e=>{t=e.target.value/1000*D*5-.001;if(t<0)t=0};
+document.getElementById('sp').onclick=e=>{spd=spd==1?2:spd==2?.5:1;e.target.textContent=spd+'×'};
+pick(M[location.hash.slice(1)]?location.hash.slice(1):'thr',0);requestAnimationFrame(loop);
+</script></body></html>
